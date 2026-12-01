@@ -540,6 +540,115 @@
             transition-duration: .01ms !important;
         }
     }
+    .maintenance-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+}
+
+.maintenance-card {
+    background: linear-gradient(145deg, #172235, #101827);
+    border: 1px solid #475569;
+    border-radius: 24px;
+    padding: 30px;
+    width: 90%;
+    max-width: 400px;
+    box-sizing: border-box;
+    text-align: center;
+    color: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: maintenanceAppear 0.5s ease;
+}
+
+.maintenance-icon {
+    font-size: 60px;
+    margin-bottom: 15px;
+    animation: maintenanceFloat 2s ease-in-out infinite;
+}
+
+.maintenance-badge {
+    color: #fbbf24;
+    background: rgba(245,158,11,0.15);
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.maintenance-card h2 {
+    font-size: 25px;
+    color: white;
+    margin: 20px 0 12px;
+}
+
+.maintenance-card p {
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.maintenance-card .maintenance-message {
+    color: #fbbf24;
+    font-weight: bold;
+}
+
+.maintenance-duration {
+    padding: 13px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    margin: 20px 0;
+    font-size: 13px;
+}
+
+.maintenance-card button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.maintenance-card button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(37,99,235,0.4);
+}
+
+.maintenance-card small {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 18px;
+}
+
+@keyframes maintenanceAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.75) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes maintenanceFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
 </style>
 
 <div class="yj-login">
@@ -658,7 +767,43 @@
             </div>
         </div>
     </section>
+{% if maintenance %}
+<div class="maintenance-overlay" id="maintenancePopup">
+    <div class="maintenance-card">
 
+        <div class="maintenance-icon">🛠️</div>
+
+        <span class="maintenance-badge">
+            SYSTEM MAINTENANCE
+        </span>
+
+        <h2>Portal Under Maintenance</h2>
+
+        <p>
+            We are currently performing system testing
+            and upgrading your portal experience.
+        </p>
+
+        <p class="maintenance-message">
+            Please try logging in again after a few days.
+        </p>
+
+        <div class="maintenance-duration">
+            Expected downtime: 2–3 days
+        </div>
+
+        <button type="button"
+            onclick="document.getElementById('maintenancePopup').remove()">
+            Understood
+        </button>
+
+        <small>
+            Thank you for your patience and cooperation.
+        </small>
+
+    </div>
+</div>
+{% endif %}
 </div>
 
 <script>

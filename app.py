@@ -13,7 +13,7 @@ from supabase import create_client
 
 
 
-
+MAINTENANCE_MODE = True
 load_dotenv()
 
 app = Flask(__name__)
@@ -156,33 +156,50 @@ def login():
     if request.method == 'POST':
         username = request.form['username']
         password = request.form['password']
-        
+
         conn = get_db_connection()
+
         if conn is None:
-            flash("Database Connection failed!","danger")
+            flash("Database Connection failed!", "danger")
             return redirect(url_for("login"))
-        cursor=conn.cursor()
-        cursor.execute("SELECT * FROM users WHERE username = %s AND password = %s", (username, password))
+
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT * FROM users WHERE username = %s AND password = %s",
+            (username, password)
+        )
+
         user = cursor.fetchone()
         cursor.close()
         conn.close()
-        
+
         if user:
+
+            user_role = user.get('role', 'student')
+
+            # Maintenance Mode Lock
+            if MAINTENANCE_MODE and user_role != 'admin':
+                session.clear()
+
+                return render_template(
+                    'login.html',
+                    maintenance=True
+                ), 503
+
+            # Create login session
             session['user_id'] = user['id']
             session['name'] = user['name']
-            
-            # Safely get the role, defaulting to 'student' if column is missing
-            user_role = user.get('role', 'student')
             session['role'] = user_role
-            
-            # Use the safe variable here instead of user['role']
+
             if user_role == 'admin':
-             return redirect(url_for('admin_portal'))
+                return redirect(url_for('admin_portal'))
             else:
-             return redirect(url_for('home'))
+                return redirect(url_for('home'))
+
         else:
             flash('Invalid Username or Password!', 'danger')
-            
+
     return render_template('login.html')
 
 @app.route('/logout')
