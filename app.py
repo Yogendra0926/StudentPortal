@@ -13,7 +13,7 @@ from supabase import create_client
 
 
 
-MAINTENANCE_MODE = True
+MAINTENANCE_MODE = False
 load_dotenv()
 
 app = Flask(__name__)
